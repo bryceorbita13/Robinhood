@@ -15,6 +15,7 @@ not "guaranteed to go up". Always do your own research.
 
 import argparse
 import sys
+import zlib
 
 import numpy as np
 import pandas as pd
@@ -68,7 +69,7 @@ def demo_history(tickers: list[str]) -> dict[str, pd.DataFrame]:
     out = {}
     dates = pd.bdate_range(end=pd.Timestamp.today().normalize(), periods=252)
     for t in tickers:
-        rng = np.random.default_rng(abs(hash(t)) % (2**32))
+        rng = np.random.default_rng(zlib.crc32(t.encode()))
         drift = rng.normal(0.0004, 0.0008)
         vol = rng.uniform(0.01, 0.03)
         returns = rng.normal(drift, vol, len(dates))
@@ -153,6 +154,8 @@ def main() -> int:
     p.add_argument("--top", type=int, default=20, help="rows to display (default 20)")
     p.add_argument("--demo", action="store_true",
                    help="use synthetic offline data (no network needed)")
+    p.add_argument("--save", metavar="CSV",
+                   help="append today's results to a CSV file to track over time")
     args = p.parse_args()
 
     tickers = [t.upper() for t in args.tickers]
@@ -171,6 +174,16 @@ def main() -> int:
 
     table = pd.DataFrame([compute_metrics(t, df) for t, df in history.items()])
     table = score(table)
+
+    if args.save:
+        import os
+        snapshot = table.copy()
+        snapshot.insert(0, "rank", snapshot.index + 1)
+        snapshot.insert(0, "date", pd.Timestamp.today().strftime("%Y-%m-%d"))
+        snapshot.to_csv(args.save, mode="a", index=False,
+                        header=not os.path.exists(args.save),
+                        float_format="%.2f")
+        print(f"Saved snapshot to {args.save}", file=sys.stderr)
 
     if args.demo:
         print("\n*** DEMO MODE: synthetic data, not real prices ***")

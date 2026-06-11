@@ -1,8 +1,11 @@
-# Stock Screener
+# Stock Screener & Paper Trading
 
-A simple momentum/trend stock screener for building a daily watchlist. It pulls
-free market data from Yahoo Finance, scores each ticker on recent price
-behavior, and prints a ranked table.
+Two tools for learning to invest without losing real money:
+
+- **`screener.py`** — pulls free market data from Yahoo Finance, scores each
+  ticker on recent price behavior, and prints a ranked watchlist.
+- **`paper.py`** — a paper-trading simulator: practice buying and selling
+  with fake money and track your P&L, fractional shares included.
 
 > **Not financial advice.** A high score means "strong recent price behavior,"
 > not "guaranteed profit." Past performance does not predict future results.
@@ -29,9 +32,33 @@ python screener.py --file my_watchlist.txt
 # Show only the top 10
 python screener.py --top 10
 
+# Append today's full results to a CSV to track rankings over time
+python screener.py --save history.csv
+
 # Try it without internet (synthetic data)
 python screener.py --demo
 ```
+
+## Paper trading
+
+```bash
+python paper.py init --cash 100     # start with $100 of fake money
+python paper.py buy AAPL 25         # buy $25 of AAPL at the latest price
+python paper.py buy SPY 50          # fractional shares, like Robinhood
+python paper.py sell AAPL 10        # sell $10 worth
+python paper.py sell AAPL --all     # close the position
+python paper.py status              # positions, P&L, total return
+python paper.py log                 # every trade you've made
+```
+
+The portfolio lives in `portfolio.json` (git-ignored). Use `--portfolio
+other.json` to run multiple portfolios, and `--demo` to test offline with
+synthetic prices (don't mix demo and live trades in one portfolio).
+
+A good way to use the two together: run the screener, pick a couple of
+names from the top of the table that you actually understand, "buy" them
+with paper money, then check `status` over the following weeks to see how
+your picks — and your reasoning — hold up.
 
 ## How the score works
 
